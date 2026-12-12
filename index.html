@@ -380,7 +380,7 @@ function limTex(L){
 function asTex(o){const m=o.m,q=o.q;let s;if(!m)s='y = '+T(q);else{const mt=m===1?'':m===-1?'-':T(m);s='y = '+mt+'x'+(q?(q>0?' + ':' - ')+T(Math.abs(q)):'')}return s}
 
 /* ---------- render ---------- */
-const PH='b70f1f36d4d3e9983578774f1693d40b2bf5d77b966b416643ee9a5ed7247cb6';
+const PH='fdde4da02fe1925fff144068047cd9d9765477e83a15636eda7e79c12e5a3058';
 let pro=false;try{pro=localStorage.getItem('sdf-pro')===PH}catch(e){}
 document.body.classList.toggle('pro',pro);
 async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
