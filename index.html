@@ -75,6 +75,14 @@ table.sg{border-collapse:collapse;font-size:15px;min-width:100%}
 .int input{width:84px;font:16px Inter,sans-serif;padding:8px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px;text-align:center}
 .int button{background:var(--teal);color:#fff}
 .int button:hover{filter:brightness(1.1)}
+.lock{border:1px solid var(--rule);border-radius:10px;background:var(--soft);padding:clamp(20px,4vw,40px);min-height:clamp(260px,40vh,460px);display:flex;flex-direction:column;justify-content:center;gap:12px}
+.lock svg{width:64px;height:64px;color:var(--teal)}
+.lock h2{margin:0}.lock p{margin:0;max-width:52ch;color:var(--mute)}
+.lock form{display:flex;flex-wrap:wrap;gap:8px}
+.lock input{flex:1 1 200px;font:16px Inter,sans-serif;padding:0 12px;min-height:48px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink)}
+.lock button{background:var(--teal);color:#fff;min-height:48px}
+#lkmsg{color:var(--acc);min-height:1.2em;font-size:15px}
+body:not(.pro) .adv{display:none!important}body.pro .free{display:none!important}
 .cpy{background:var(--soft);color:var(--ink);border:1px solid var(--rule);font-weight:500;margin-top:8px}
 footer{padding:40px 0 48px;color:var(--mute);font-size:14px}
 footer p{max-width:75ch;margin:0}
@@ -102,12 +110,19 @@ footer p{max-width:75ch;margin:0}
  <div class="top">
   <div>
    <div class="ftex" id="ftex"></div>
-   <div class="gbox">
+   <div class="lock free">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+    <h2>Funzioni avanzate</h2>
+    <p>Grafico, limiti, asintoti, derivate, massimi, minimi, flessi, tabella completa e integrali si sbloccano con la password.</p>
+    <form id="lkf"><input id="lkp" type="password" autocomplete="current-password" aria-label="Password" placeholder="Password"><button type="submit">Sblocca</button></form>
+    <div id="lkmsg" role="status"></div>
+   </div>
+   <div class="gbox adv">
     <svg id="g" role="img" aria-label="Grafico della funzione"></svg>
     <div class="gtools"><button type="button" id="zin" aria-label="Ingrandisci">+</button><button type="button" id="zout" aria-label="Riduci">−</button><button type="button" id="zres">Ripristina</button></div>
     <div id="read"></div>
    </div>
-   <p class="hint">Trascina per spostare il grafico, usa la rotella o i pulsanti per lo zoom.</p>
+   <p class="hint adv">Trascina per spostare il grafico, usa la rotella o i pulsanti per lo zoom.</p>
   </div>
   <dl id="sum"></dl>
  </div>
@@ -117,7 +132,7 @@ footer p{max-width:75ch;margin:0}
   <div class="scroll"><table class="sg" id="tab"></table></div>
  </section>
 
- <section>
+ <section class="adv">
   <div class="cols">
    <div><h2>Derivate</h2><div id="der"></div></div>
    <div><h2>Limiti</h2><ul class="ls" id="lim"></ul></div>
@@ -130,7 +145,7 @@ footer p{max-width:75ch;margin:0}
 </main>
 
 <footer><div class="wrap"><p>Derivate e primitive sono calcolate in forma simbolica. Dominio, zeri, limiti ed estremi sono ricavati numericamente sull'intervallo scelto e riconosciuti, quando possibile, come valori esatti (frazioni, radici, π, e). Scrivi ln, sen, tg, sqrt, abs, e^x, |x|; la virgola decimale va bene. Controlla sempre i risultati sul quaderno.</p>
-<button type="button" class="cpy" id="cpy">Copia lo studio come testo</button></div></footer>
+<button type="button" class="cpy" id="cpy">Copia lo studio come testo</button> <button type="button" class="cpy adv" id="lkout">Blocca le funzioni avanzate</button></div></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/mathjs@15.2.0/lib/browser/math.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
@@ -365,6 +380,14 @@ function limTex(L){
 function asTex(o){const m=o.m,q=o.q;let s;if(!m)s='y = '+T(q);else{const mt=m===1?'':m===-1?'-':T(m);s='y = '+mt+'x'+(q?(q>0?' + ':' - ')+T(Math.abs(q)):'')}return s}
 
 /* ---------- render ---------- */
+const PH='b70f1f36d4d3e9983578774f1693d40b2bf5d77b966b416643ee9a5ed7247cb6';
+let pro=false;try{pro=localStorage.getItem('sdf-pro')===PH}catch(e){}
+document.body.classList.toggle('pro',pro);
+async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function setPro(v){pro=v;document.body.classList.toggle('pro',v);try{v?localStorage.setItem('sdf-pro',PH):localStorage.removeItem('sdf-pro')}catch(e){}if(S)render();requestAnimationFrame(draw)}
+$('lkf').addEventListener('submit',async e=>{e.preventDefault();let h='';try{h=await sha($('lkp').value.trim())}catch(err){$('lkmsg').textContent='Il browser non permette di verificare la password.';return}
+ if(h===PH){$('lkp').value='';$('lkmsg').textContent='';setPro(true)}else{$('lkmsg').textContent='Password errata.';$('lkp').select()}});
+$('lkout').addEventListener('click',()=>setPro(false));
 function render(){
  const s=S;
  $('ftex').innerHTML=K('f(x) = '+tex(s.node),1);
@@ -378,8 +401,8 @@ function render(){
  const fl=s.fl.map(p=>`${K(P(p.x,p.y))} <small style="display:inline">tangente ${p.tg}</small>`);
  const ds=s.disc.map(d=>`${K('x = '+T(d.x))} <small style="display:inline">${d.ty}</small>`);
  $('sum').innerHTML=row('Dominio',K(domTex(s))+ce+edgeNote)+row('Simmetrie',s.par)+row('Intersezioni con gli assi',ints)
-  +row('Asintoti',as.join('<br>')||'nessuno')+(ds.length?row('Discontinuità',ds.join('<br>')):'')
-  +row('Massimi e minimi',ex.join('<br>')||'nessuno nell\'intervallo')+row('Flessi',fl.join('<br>')||'nessuno nell\'intervallo');
+  +(!pro?'':row('Asintoti',as.join('<br>')||'nessuno')+(ds.length?row('Discontinuità',ds.join('<br>')):'')
+  +row('Massimi e minimi',ex.join('<br>')||'nessuno nell\'intervallo')+row('Flessi',fl.join('<br>')||'nessuno nell\'intervallo'));
  // derivate
  let d='';
  d+=s.d1?`<p>${K("f'(x) = "+tex(s.d1),1)}</p>`:'<p>Derivata non calcolabile in forma simbolica.</p>';
@@ -388,7 +411,7 @@ function render(){
  d+=`<p class="hint">Punti stazionari, f′(x) = 0: ${st.join(', ')||'nessuno'}.${s.nder.length?' Non derivabile in '+s.nder.map(x=>K('x '+EQ(x))).join(', ')+'.':''}</p>`;
  $('der').innerHTML=d;
  $('lim').innerHTML=s.lims.map(L=>`<li>${K(limTex(L))}</li>`).join('')||'<li>Nessun limite da calcolare nell\'intervallo.</li>';
- table();primitive();integral();
+ table();if(pro){primitive();integral()}
 }
 function table(){
  const s=S,b=s.brk;
@@ -411,7 +434,7 @@ function table(){
    rows[1].push(`<td>${sg(g.sf)}</td>`);rows[2].push(`<td>${sg(g.s1)}</td>`);
    rows[3].push(`<td>${g.s1>0?'<span class="pos">↗</span>':g.s1<0?'<span class="neg">↘</span>':'—'}</td>`);
    rows[4].push(`<td>${sg(g.s2)}</td>`);rows[5].push(`<td>${g.s2>0?'∪ in alto':g.s2<0?'∩ in basso':'—'}</td>`)}});
- $('tab').innerHTML=rows.map((r,i)=>`<tr>${i===0?`<th>x</th>`:`<td>${r[0]}</td>`}${r.slice(1).join('')}</tr>`).join('');
+ $('tab').innerHTML=(pro?rows:rows.slice(0,2)).map((r,i)=>`<tr>${i===0?`<th>x</th>`:`<td>${r[0]}</td>`}${r.slice(1).join('')}</tr>`).join('');
 }
 function texFix(t){
  t=t.replace(/\\mathrm\{a(sin|cos|tan)\}/g,'\\arc$1').replace(/\\mathrm\{(sin|cos|tan|sec|csc|cot|sinh|cosh|tanh|exp)\}/g,'\\$1').replace(/\\mathrm\{abs\}/g,'\\operatorname{abs}');
